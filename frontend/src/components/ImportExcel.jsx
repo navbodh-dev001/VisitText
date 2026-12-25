@@ -803,77 +803,86 @@ const merges = [];
     // =====================================================
 
     exportSchools.forEach((school, schoolIndex) => {
-      const schoolHasData = checkSchoolHasData(school);
+  const schoolHasData = checkSchoolHasData(school);
 
-      if (type === "filled" && !schoolHasData) return;
-      if (type === "empty" && schoolHasData) return;
+  if (type === "filled" && !schoolHasData) return;
+  if (type === "empty" && schoolHasData) return;
 
-      classNames.forEach((className) => {
-        validExportYears.forEach((year) => {
-          const classData = getSchoolClassData(
-            school,
-            className,
-            year
-          );
+  const schoolStartRow = rows.length;
 
-          const row = Array(colIndex).fill("");
+  classNames.forEach((className) => {
+    validExportYears.forEach((year) => {
+      const classData = getSchoolClassData(
+        school,
+        className,
+        year
+      );
 
-          row[0] = schoolIndex + 1;
-          row[1] = school?.code || "";
-          row[2] = school?.schoolName || "";
-          row[3] = className;
-          row[4] = year;
-          row[5] = getClassPrincipal(school, className);
-          row[6] = getClassRemark(school, className);
+      const row = Array(colIndex).fill("");
 
-          const subjectData =
-            classData?.[selectedType]?.subjects || {};
+      row[0] = rows.length === schoolStartRow ? schoolIndex + 1 : "";
+      row[1] = rows.length === schoolStartRow ? school?.code || "" : "";
+      row[2] = rows.length === schoolStartRow ? school?.schoolName || "" : "";
 
-          columnDefinitions.forEach((definition) => {
-            const {
-              subject,
-              medium,
-              subSubject,
-              nameCol,
-              numberCol,
-              grouped,
-            } = definition;
+      row[3] = className;
+      row[4] = year;
+      row[5] = getClassPrincipal(school, className);
+      row[6] = getClassRemark(school, className);
 
-            const data = subjectData[subject];
+      // KEEP YOUR EXISTING SUBJECT DATA LOGIC HERE
 
-            let items = [];
+      const subjectData =
+        classData?.[selectedType]?.subjects || {};
 
-            if (grouped) {
-              const mediumData = data?.[medium];
-              const subItems = mediumData?.[subSubject];
+      columnDefinitions.forEach((definition) => {
+        const {
+          subject,
+          medium,
+          subSubject,
+          nameCol,
+          numberCol,
+          grouped,
+        } = definition;
 
-              items = Array.isArray(subItems) ? subItems : [];
-            } else {
-              items = Array.isArray(data) ? data : [];
-            }
+        const data = subjectData[subject];
 
-            row[nameCol] = getVerticalValues(
-              items,
-              "teacherName"
-            );
+        let items = [];
 
-            row[numberCol] = getVerticalValues(
-              items,
-              "number"
-            );
-          });
+        if (grouped) {
+          const mediumData = data?.[medium];
+          const subItems = mediumData?.[subSubject];
+          items = Array.isArray(subItems) ? subItems : [];
+        } else {
+          items = Array.isArray(data) ? data : [];
+        }
 
-          if (
-            type === "empty" &&
-            !String(row[6] || "").trim()
-          ) {
-            row[6] = "Pending Book Entry";
-          }
-
-          rows.push(row);
-        });
+        row[nameCol] = getVerticalValues(items, "teacherName");
+        row[numberCol] = getVerticalValues(items, "number");
       });
+
+      if (
+        type === "empty" &&
+        !String(row[6] || "").trim()
+      ) {
+        row[6] = "Pending Book Entry";
+      }
+
+      rows.push(row);
     });
+  });
+
+  // MERGE S.NO, CODE AND SCHOOL NAME
+  const schoolEndRow = rows.length - 1;
+
+  if (schoolEndRow > schoolStartRow) {
+    for (let col = 0; col <= 2; col++) {
+      merges.push({
+        s: { r: schoolStartRow, c: col },
+        e: { r: schoolEndRow, c: col },
+      });
+    }
+  }
+});
 
     // =====================================================
     // CHECK RESULT

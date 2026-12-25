@@ -1,5 +1,8 @@
+
 import React, { useState } from "react";
 import locationData from "../data/Data";
+
+const OTHER = "__OTHER__";
 
 export default function LocationSelector({ onContinue }) {
   const [selectedState, setSelectedState] = useState("");
@@ -7,89 +10,183 @@ export default function LocationSelector({ onContinue }) {
   const [selectedArea, setSelectedArea] = useState("");
   const [selectedAgent, setSelectedAgent] = useState("");
 
+  // Custom options for current session
+  const [customStates, setCustomStates] = useState([]);
+  const [customDivisions, setCustomDivisions] = useState({});
+  const [customAreas, setCustomAreas] = useState({});
+  const [customAgents, setCustomAgents] = useState({});
+
+  // Popup states
+  const [modalField, setModalField] = useState("");
+  const [manualValue, setManualValue] = useState("");
+
   // ==============================
   // STATES
   // ==============================
 
-  const states = Object.keys(locationData);
+  const states = [
+    ...new Set([
+      ...Object.keys(locationData),
+      ...customStates,
+    ]),
+  ];
 
   // ==============================
   // DIVISIONS
   // ==============================
 
   const divisions = selectedState
-    ? Object.keys(locationData[selectedState] || {})
+    ? [
+        ...new Set([
+          ...Object.keys(locationData[selectedState] || {}),
+          ...(customDivisions[selectedState] || []),
+        ]),
+      ]
     : [];
 
   // ==============================
   // AREAS
   // ==============================
 
+  const areaKey = `${selectedState}-${selectedDivision}`;
+
   const areas =
     selectedState && selectedDivision
-      ? locationData[selectedState]?.[selectedDivision]?.areas || []
+      ? [
+          ...new Set([
+            ...(locationData[selectedState]?.[selectedDivision]?.areas || []),
+            ...(customAreas[areaKey] || []),
+          ]),
+        ]
       : [];
 
   // ==============================
   // AGENTS
   // ==============================
 
+  // Agents depend on Division, not Area.
+
   const agents =
     selectedState && selectedDivision
-      ? locationData[selectedState]?.[selectedDivision]?.agents || []
+      ? [
+          ...new Set([
+            ...(locationData[selectedState]?.[selectedDivision]?.agents || []),
+            ...(customAgents[areaKey] || []),
+          ]),
+        ]
       : [];
 
   // ==============================
-  // STATE CHANGE
+  // HANDLE DROPDOWN CHANGES
   // ==============================
 
-  const handleStateChange = (e) => {
-    const value = e.target.value;
+  const handleChange = (field, value) => {
+    if (value === OTHER) {
+      setModalField(field);
+      setManualValue("");
+      return;
+    }
 
-    setSelectedState(value);
-    setSelectedDivision("");
-    setSelectedArea("");
-    setSelectedAgent("");
+    if (field === "state") {
+      setSelectedState(value);
+      setSelectedDivision("");
+      setSelectedArea("");
+      setSelectedAgent("");
+    }
+
+    if (field === "division") {
+      setSelectedDivision(value);
+      setSelectedArea("");
+      setSelectedAgent("");
+    }
+
+    if (field === "area") {
+      setSelectedArea(value);
+      setSelectedAgent("");
+    }
+
+    if (field === "agent") {
+      setSelectedAgent(value);
+    }
   };
 
   // ==============================
-  // DIVISION CHANGE
+  // SAVE MANUAL VALUE
   // ==============================
 
-  const handleDivisionChange = (e) => {
-    const value = e.target.value;
+  const handleManualSave = () => {
+    const value = manualValue.trim();
 
-    setSelectedDivision(value);
-    setSelectedArea("");
-    setSelectedAgent("");
-  };
+    if (!value) {
+      alert("Please enter a valid name.");
+      return;
+    }
 
-  // ==============================
-  // AREA CHANGE
-  // ==============================
+    if (modalField === "state") {
+      setCustomStates((prev) => [
+        ...new Set([...prev, value]),
+      ]);
 
-  const handleAreaChange = (e) => {
-    const value = e.target.value;
+      setSelectedState(value);
+      setSelectedDivision("");
+      setSelectedArea("");
+      setSelectedAgent("");
+    }
 
-    setSelectedArea(value);
-    setSelectedAgent("");
-  };
+    if (modalField === "division") {
+      setCustomDivisions((prev) => ({
+        ...prev,
+        [selectedState]: [
+          ...new Set([
+            ...(prev[selectedState] || []),
+            value,
+          ]),
+        ],
+      }));
 
-  // ==============================
-  // AGENT CHANGE
-  // ==============================
+      setSelectedDivision(value);
+      setSelectedArea("");
+      setSelectedAgent("");
+    }
 
-  const handleAgentChange = (e) => {
-    const value = e.target.value;
+    if (modalField === "area") {
+      setCustomAreas((prev) => ({
+        ...prev,
+        [areaKey]: [
+          ...new Set([
+            ...(prev[areaKey] || []),
+            value,
+          ]),
+        ],
+      }));
 
-    setSelectedAgent(value);
+      setSelectedArea(value);
+      // Preserve selected agent.
+    }
+
+    if (modalField === "agent") {
+      setCustomAgents((prev) => ({
+        ...prev,
+        [areaKey]: [
+          ...new Set([
+            ...(prev[areaKey] || []),
+            value,
+          ]),
+        ],
+      }));
+
+      setSelectedAgent(value);
+    }
+
+    setModalField("");
+    setManualValue("");
   };
 
   // ==============================
   // CONTINUE
   // ==============================
 
-  const handleContinue = () => {
+  const handleContinue = (schoolType) => {
     if (
       !selectedState ||
       !selectedDivision ||
@@ -105,145 +202,155 @@ export default function LocationSelector({ onContinue }) {
       division: selectedDivision,
       area: selectedArea,
       agent: selectedAgent,
+      schoolType,
     });
   };
+
+  // ==============================
+  // SELECT STYLE
+  // ==============================
+
+  const selectStyle =
+    "w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-2 text-lg font-bold";
+
+  const renderOptions = (options) => (
+    <>
+      {options.map((item) => (
+        <option key={item} value={item}>
+          {item}
+        </option>
+      ))}
+      <option value={OTHER}>Other</option>
+    </>
+  );
+
+  const fieldLabels = {
+    state: "State Name",
+    division: "Division Name",
+    area: "Area Name",
+    agent: "Agent Name",
+  };
+
+  // ==============================
+  // UI
+  // ==============================
 
   return (
     <div className="min-h-screen bg-slate-100 flex items-center justify-center p-6">
 
       <div className="w-full max-w-6xl overflow-hidden rounded-3xl bg-white shadow-2xl">
 
-        {/* ================= HEADER ================= */}
+        {/* HEADER */}
 
-        <div className="bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 px-10 py-8 text-white">
+        <div className="bg-linear-to-r from-slate-900 via-blue-900 to-indigo-900 px-10 py-8 text-white">
 
           <h1 className="text-2xl font-bold">
             School Book Distribution CRM
           </h1>
-  
-          <p className="mt-2 text-xl font-bold text-white text-center"> 
+
+          <p className="mt-2 text-xl font-bold text-center text-white">
             Select State, Division, Area and Agent
           </p>
 
         </div>
 
-        {/* ================= CONTENT ================= */}
+        {/* CONTENT */}
 
         <div className="p-6">
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
 
-            {/* ================= STATE ================= */}
+            {/* STATE */}
 
             <div>
-              <label className="mb-2 block  font-bold text-xl text-black">
+              <label className="mb-2 block font-bold text-2xl text-black">
                 State :
               </label>
 
               <select
                 value={selectedState}
-                onChange={handleStateChange}
-                className="w-full rounded-xl border border-slate-300  px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-2  text-xl font-bold"
+                onChange={(e) =>
+                  handleChange("state", e.target.value)
+                }
+                className={selectStyle}
               >
-                <option value="">
-                  Select State :
-                </option>
-
-                {states.map((state) => (
-                  <option key={state} value={state}>
-                    {state}
-                  </option>
-                ))}
+                <option value="">Select State</option>
+                {renderOptions(states)}
               </select>
             </div>
 
-            {/* ================= DIVISION ================= */}
+            {/* DIVISION */}
 
             <div>
-              <label className="mb-2 block font-bold text-xl text-black">
+              <label className="mb-2 block font-bold text-2xl text-black">
                 Division :
               </label>
 
               <select
                 value={selectedDivision}
-                onChange={handleDivisionChange}
+                onChange={(e) =>
+                  handleChange("division", e.target.value)
+                }
                 disabled={!selectedState}
-                className="w-full rounded-xl border border-slate-300  px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-2  text-xl font-bold"
+                className={selectStyle}
               >
-                <option value="">
-                  Select Division
-                </option>
-
-                {divisions.map((division) => (
-                  <option key={division} value={division}>
-                    {division}
-                  </option>
-                ))}
+                <option value="">Select Division</option>
+                {renderOptions(divisions)}
               </select>
             </div>
 
-            {/* ================= AREA ================= */}
+            {/* AREA */}
 
             <div>
-              <label className="mb-2 block  font-bold text-xl text-black">
+              <label className="mb-2 block font-bold text-2xl text-black">
                 Area :
               </label>
 
               <select
                 value={selectedArea}
-                onChange={handleAreaChange}
+                onChange={(e) =>
+                  handleChange("area", e.target.value)
+                }
                 disabled={!selectedDivision}
-                className="w-full rounded-xl border border-slate-300  px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-2  text-xl font-bold"
-                
+                className={selectStyle}
               >
-                <option value="">
-                  Select Area
-                </option>
-
-                {areas.map((area) => (
-                  <option key={area} value={area}>
-                    {area}
-                  </option>
-                ))}
+                <option value="">Select Area</option>
+                {renderOptions(areas)}
               </select>
             </div>
 
-            {/* ================= AGENT ================= */}
+            {/* AGENT */}
 
             <div>
-              <label className="mb-2 block  font-bold text-xl text-black">
-                Agent
+              <label className="mb-2 block font-bold text-2xl text-black">
+                Agent :
               </label>
 
               <select
                 value={selectedAgent}
-                onChange={handleAgentChange}
+                onChange={(e) =>
+                  handleChange("agent", e.target.value)
+                }
                 disabled={!selectedArea}
-                className="w-full rounded-xl border border-slate-300  px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-2  text-xl font-bold"
+                className={selectStyle}
               >
-                <option value="">
-                  Select Agent
-                </option>
-
-                {agents.map((agent) => (
-                  <option key={agent} value={agent}>
-                    {agent}
-                  </option>
-                ))}
+                <option value="">Select Agent</option>
+                {renderOptions(agents)}
               </select>
             </div>
 
           </div>
 
-          {/* ================= SELECTED PATH ================= */}
+          {/* SELECTED LOCATION */}
 
           {selectedState &&
             selectedDivision &&
             selectedArea &&
             selectedAgent && (
+
               <div className="mt-8 rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
 
-                <p className=" font-bold text-xl text-black">
+                <p className="font-bold text-xl text-black">
                   Selected Location
                 </p>
 
@@ -258,45 +365,104 @@ export default function LocationSelector({ onContinue }) {
               </div>
             )}
 
-          {/* ================= CONTINUE ================= */}
-<div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+          {/* CONTINUE BUTTONS */}
 
-  <button
-    onClick={() =>
-      onContinue({
-        state: selectedState,
-        division: selectedDivision,
-        area: selectedArea,
-        agent: selectedAgent,
-        schoolType: "Secondary"
-      })
-    }
-    disabled={!selectedAgent}
-    className="rounded-xl bg-blue-600 p-6 font-bold text-white disabled:opacity-40"
-  >
-    Secondary (Class 9 & 10)
-  </button>
+          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
 
-  <button
-    onClick={() =>
-      onContinue({
-        state: selectedState,
-        division: selectedDivision,
-        area: selectedArea,
-        agent: selectedAgent,
-        schoolType: "Higher Secondary"
-      })
-    }
-    disabled={!selectedAgent}
-    className="rounded-xl bg-green-600 p-6 font-bold text-white disabled:opacity-40"
-  >
-    Higher Secondary (Class 11 & 12)
-  </button>
+            <button
+              onClick={() => handleContinue("Secondary")}
+              disabled={
+                !selectedState ||
+                !selectedDivision ||
+                !selectedArea ||
+                !selectedAgent
+              }
+              className="rounded-xl bg-blue-600 p-6 font-bold text-white disabled:opacity-40"
+            >
+              Secondary (Class 9 & 10)
+            </button>
 
-</div> 
+            <button
+              onClick={() => handleContinue("Higher Secondary")}
+              disabled={
+                !selectedState ||
+                !selectedDivision ||
+                !selectedArea ||
+                !selectedAgent
+              }
+              className="rounded-xl bg-green-600 p-6 font-bold text-white disabled:opacity-40"
+            >
+              Higher Secondary (Class 11 & 12)
+            </button>
+
+          </div>
 
         </div>
       </div>
+
+      {/* MANUAL ENTRY POPUP */}
+
+      {modalField && (
+
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+
+          <div className="w-full max-w-md rounded-2xl bg-white p-7 shadow-2xl">
+
+            <h2 className="mb-2 text-2xl font-bold text-slate-900">
+              Enter {fieldLabels[modalField]}
+            </h2>
+
+            <p className="mb-5 text-lg text-black">
+              Please enter the {modalField} manually.
+            </p>
+
+            <input
+              type="text"
+              autoFocus
+              value={manualValue}
+              onChange={(e) =>
+                setManualValue(e.target.value)
+              }
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleManualSave();
+                }
+
+                if (e.key === "Escape") {
+                  setModalField("");
+                  setManualValue("");
+                }
+              }}
+              placeholder={`Enter ${fieldLabels[modalField]}`}
+              className="w-full rounded-xl border border-slate-300 px-4 py-3 text-lg font-semibold outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+            />
+
+            <div className="mt-6 flex justify-end gap-3">
+
+              <button
+                onClick={() => {
+                  setModalField("");
+                  setManualValue("");
+                }}
+                className="rounded-xl border border-slate-300 px-5 py-3 font-bold text-black hover:bg-slate-100"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={handleManualSave}
+                disabled={!manualValue.trim()}
+                className="rounded-xl  px-6 py-3 font-bold text-black  disabled:opacity-40"
+              >
+                Save
+              </button>
+
+            </div>
+
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

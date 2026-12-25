@@ -19,7 +19,7 @@ const locationData = {
         "Dantewada",
         "Bijapur",
         "Sukma",
-        "Other",
+        
       ],
       agents: [
         "D.P. Tiwari",
@@ -39,7 +39,7 @@ const locationData = {
         "Bhujlal Baishnav",
         "Nand Lal Sahu",
         "Shivam Gabel",
-        "Other",
+        
       ],
     },
     Durg: {
@@ -57,7 +57,7 @@ const locationData = {
         "Patan",
         "Bhanupratappur",
         "Karwardha",
-        "Other",
+        
       ],
       agents: [
         "Rakesh Dhurandhar",
@@ -73,7 +73,7 @@ const locationData = {
         "Ajay Kumar",
         "Rajesh Sahu",
         "Jaidev Suryavanshi",
-        "Other",
+        
       ],
     },
     Bilaspur: {
@@ -93,7 +93,7 @@ const locationData = {
         "Baloda Bazar",
         "Tilda",
         "Simga",
-        "Other",
+        
       ],
       agents: [
         "Chandrakant Pandey",
@@ -111,7 +111,7 @@ const locationData = {
         "Karan Rathore",
         "Manharan Sinha",
         "Vinod K. Choubey",
-        "Other",
+        
       ],
     },
     Ambikapur: {
@@ -129,7 +129,7 @@ const locationData = {
         "Kharsiya",
         "Raigarh",
         "Sakti",
-        "Other",
+        
       ],
       agents: [
         "Ranjeet Patel",
@@ -144,7 +144,7 @@ const locationData = {
         "Kamal Narayan Sahu",
         "Jitendra Kumar Kashyap",
         "Hemant Kshatri",
-        "Other",
+        
       ],
     },
   },
@@ -163,7 +163,7 @@ const locationData = {
         "Tikamgarh",
         "Chhatarpur A",
         "Chhatarpur B",
-        "Other",
+        
       ],
       agents: [
         "Ankit Jain",
@@ -178,7 +178,7 @@ const locationData = {
         "Kamlesh Choudhary",
         "Ashish Chourasiya",
         "Nikhil Singh Sisodiya",
-        "Other",
+        
       ],
     },
     Indore: {
@@ -204,7 +204,7 @@ const locationData = {
         "Rajgarh B",
         "Barwani",
         "Jhabua",
-        "Other",
+        
       ],
       agents: [
         "Hemant Singh Rajput",
@@ -228,7 +228,7 @@ const locationData = {
         "Satyendra Goswami",
         "Barwani (Vacant)",
         "Mahesh Kumar Parte",
-        "Other",
+        
       ],
     },
     IndoreB: {
@@ -258,7 +258,7 @@ const locationData = {
         "Brijmohan Lavvanshi",
         "Barwani (Vacant)",
         "Mahesh Kumar Parte",
-        "Other",
+        
       ],
     },
     Jabalpur: {
@@ -278,7 +278,7 @@ const locationData = {
         "Balaghat A",
         "Balaghat B",
         "Balaghat C",
-        "Other",
+        
       ],
       agents: [
         "Sanjay Gautam",
@@ -296,12 +296,12 @@ const locationData = {
         "Ravindra Rahangdale",
         "Rameshwar Rana",
         "Prahlad Paneriya",
-        "Other",
+        
       ],
     },
     Gwalior: {
-      areas: ["Gwalior A", "Gwalior B", "Dabra", "Datia","Shivpuri","Guna","Ashok Nagar","Murena A","Murena B","Bhind A","Bhind B","Sheopur","Agra","Other"],
-      agents: ["Shravan Kumar Trivedi","Nasir khan","Rajendra Kushwaha","Shubham Titwari","Rajesh Sharma","Satyanarayn Lodhi","Rajkumar kushwaha","Yogesh Patel","Dhanshyam Daas Tiwari","Om Prakash Ade","Prikshit Thisaang", "Other"],
+      areas: ["Gwalior A", "Gwalior B", "Dabra", "Datia","Shivpuri","Guna","Ashok Nagar","Murena A","Murena B","Bhind A","Bhind B","Sheopur","Agra",],
+      agents: ["Shravan Kumar Trivedi","Nasir khan","Rajendra Kushwaha","Shubham Titwari","Rajesh Sharma","Satyanarayn Lodhi","Rajkumar kushwaha","Yogesh Patel","Dhanshyam Daas Tiwari","Om Prakash Ade","Prikshit Thisaang"],
     },
     Rewa: {
       areas: [
@@ -319,7 +319,7 @@ const locationData = {
         "Shahdol B",
         "Singrauli",
         "Anuppur",
-        "Other",
+        
       ],
       agents: [
         "Bansh Bahore",
@@ -336,7 +336,7 @@ const locationData = {
         "Ravindra Rajpoot",
         "Hemant Kushwaha",
         "Pradeep Pari",
-        "Other",
+        
       ],
     },
     Sagar: {
@@ -352,7 +352,7 @@ const locationData = {
         "Katni B",
         "Narsinghpur A",
         "Narsinghpur B",
-        "Other",
+        
       ],
       agents: [
         "Saurabh Khare",
@@ -366,7 +366,7 @@ const locationData = {
         "Dhirendra Mishra",
         "Shashimohan Mishra",
         "Shirish Tiwari",
-        "Other",
+        
       ],
     },
     Ujjain: {
@@ -382,7 +382,7 @@ const locationData = {
         "Neemuch A",
         "Neemuch B",
         "Agar",
-        "Other",
+        
       ],
       agents: [
         "Deepak Singh Dangi",
@@ -396,7 +396,7 @@ const locationData = {
         "Dharmendra Vishwakarma",
         "Neemuch B (Vacant)",
         "Agar (Vacant)",
-        "Other",
+        
       ],
     },
   },

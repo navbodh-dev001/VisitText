@@ -1348,9 +1348,41 @@ const isLastSchoolRow =
                     )}
 
 
-                    
-
-                    {teacherRow === 0 && (
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+    {teacherRow === 0 && (
 
                       <td
                         rowSpan={maxRows}
